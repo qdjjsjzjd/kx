@@ -124,6 +124,9 @@ html.disco body::before{animation:hue 1.4s linear infinite}@keyframes hue{to{fil
 .card .nm,.card .bgn,.card .pr,.card .ic{position:relative}
 .card::before{content:"";position:absolute;inset:0;background:var(--sy,none) 0 0/36px 36px;opacity:.15;pointer-events:none}
 .card .nm{font:600 11px var(--fb);line-height:1.2}.card .bgn{font-size:10px;opacity:.85}.card .pr{font-size:11px;margin-top:4px}
+.cf{position:fixed;top:-14px;width:8px;height:14px;z-index:99;pointer-events:none;animation:cff linear forwards}@keyframes cff{to{transform:translateY(108vh) rotate(720deg)}}
+html.disco{animation:dhue 5s linear infinite}@keyframes dhue{to{filter:hue-rotate(360deg)}}
+.wheel{font-size:64px;line-height:1;text-align:center;padding:14px 0}
 </style>
 <script>
 function applyTheme(t){var e=document.documentElement;if(t==="dark"||t==="light")e.setAttribute("data-theme",t);else e.removeAttribute("data-theme")}
@@ -168,8 +171,16 @@ try{applyTheme(localStorage.getItem("kx_theme")||"auto")}catch(e){}
 <div class="box"><div class="hint" id="m_st">Проверяю лимит…</div><input id="m_c" placeholder="Код (от 4 символов, A–Z, 0–9)" maxlength="14" autocapitalize="characters"><div class="k2"><input id="m_k" type="number" min="0" max="25000" placeholder="+ $ (до 25 000)"><input id="m_g" type="number" min="0" max="5" placeholder="+ ◈ (до 5)"></div><div class="lbl">Дроп в награду</div><select id="m_cs"></select><div class="lbl">Количество дропов (до 2)</div><input id="m_n" type="number" min="1" max="2" value="1"><button class="btn" id="mmk" disabled>Создать промокод</button><div class="msg" id="m_msg"></div></div>
 <div class="box"><button class="btn alt" onclick="window.kxLock&&kxLock()">Выйти</button></div></section>
 
+<section class="pg" id="p-fun"><div class="crumb"><i data-i="rig"></i><span>Админка</span><i data-i="chev"></i><b>Приколы</b></div><h2 class="pth">Приколы</h2><p class="hint">Развлечения для админа. Подарки идут на ID из поля ниже через почту игры, как в разделе «Игроки».</p>
+<div class="box"><h3>Мой ID</h3><input id="fid" inputmode="numeric" placeholder="ID игрока (запомню)" autocomplete="off"></div>
+<div class="box"><h3>🎡 Колесо фортуны</h3><div class="wheel" id="fwh">🎡</div><button class="btn" id="fspin">Крутить</button><div class="msg" id="fmsg"></div></div>
+<div class="box"><h3>Быстрые подарки</h3><div class="k2"><button class="btn alt" data-g="500|0|На шаурму 🌯">🌯 На шаурму</button><button class="btn alt" data-g="50000|3|Премия за терпение">🏅 Премия</button><button class="btn alt" data-g="1000000|0|Налоговый вычет">🧾 Вычет</button><button class="btn alt" data-g="0|10|От Дурова с любовью">🧢 От Дурова</button></div><div class="msg" id="fgm"></div></div>
+<div class="box"><h3>Шутка в объявление</h3><button class="btn" id="fjoke">🎲 Опубликовать случайную (1 ч)</button><div class="msg" id="fjm"></div></div>
+<div class="box"><h3>Биржа в один клик</h3><div class="k2"><button class="btn" id="frally">🚀 В космос</button><button class="btn bad" id="fcrash">📉 Крах</button></div><div class="hint">Подтверди окно, результат увидишь на вкладке «Акции».</div></div>
+<div class="box"><h3>Эффекты</h3><div class="k2"><button class="btn alt" id="fdisco">🌈 Диско</button><button class="btn alt" id="fconf">🎊 Конфетти</button></div><button class="btn alt" id="fball">🎱 Шар предсказаний</button><div class="msg" id="fbm"></div></div></section>
+
 <nav class="dock" id="dock"><div class="brand"><span class="lg"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2A10 10 0 0 0 2 12h10V2zM12 22a10 10 0 0 0 10-10H12v10z"/></svg></span>KX Админ</div>
-<button data-p="cards" class="on"><i data-i="cards"></i><span>Карточки</span></button><button data-p="promo"><i data-i="promo"></i><span>Промо</span></button><button data-p="stocks"><i data-i="stocks"></i><span>Акции</span></button><button data-p="players"><i data-i="players"></i><span>Игроки</span></button><button data-p="rig"><i data-i="rig"></i><span>Бустер</span></button><button data-p="set"><i data-i="set"></i><span>Настройки</span></button></nav>
+<button data-p="cards" class="on"><i data-i="cards"></i><span>Карточки</span></button><button data-p="promo"><i data-i="promo"></i><span>Промо</span></button><button data-p="stocks"><i data-i="stocks"></i><span>Акции</span></button><button data-p="players"><i data-i="players"></i><span>Игроки</span></button><button data-p="rig"><i data-i="rig"></i><span>Бустер</span></button><button data-p="set"><i data-i="set"></i><span>Настройки</span></button><button data-p="fun"><i data-i="rig"></i><span>Приколы</span></button></nav>
 
 <script>
 (()=>{const g=i=>document.getElementById(i),K="kx2_rig";
@@ -283,7 +294,9 @@ const PEPE=v=>{const q=PEPP[v]||PEPP[0],n=PEPP[v]?v:0,G=(id,a,b,r)=>`<${r?"radia
 ${q.g?"<circle cx='52' cy='66' r='24' fill='url(#pg)' stroke='none'/>":""}<path d='M52 86C27 69 27 48 41 48C47 48 51 51 52 56C53 51 57 48 63 48C77 48 77 69 52 86z' fill='url(#ph${n})' stroke='${q.h[1]}' stroke-width='1.4'/>
 <path d='M26 56C36 71 52 77 65 68' fill='none' stroke='${q.o}' stroke-width='9.5' stroke-linecap='round'/><path d='M26 56C36 71 52 77 65 68' fill='none' stroke='${q.a}' stroke-width='6' stroke-linecap='round'/>
 <path d='M79 54C71 67 60 73 47 71' fill='none' stroke='${q.o}' stroke-width='9.5' stroke-linecap='round'/><path d='M79 54C71 67 60 73 47 71' fill='none' stroke='${q.g?"#ffd23a":q.a}' stroke-width='6' stroke-linecap='round'/>${sp}`};
-const nftArt=(ci,v)=>{const k=CARDS[ci];if(!k)return"";v=vIdx(ci,v);const key="n"+ci+"_"+v;return _ac[key]||(_ac[key]=`<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="90" rx="27" ry="4.5" fill="#000" opacity=".3"/>${k.e==="Plush Pepe"?`<g stroke="rgba(0,0,0,.3)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">${PEPE(v)}</g>`:`<g${v&&GVF[v]?` style="filter:${GVF[v]}"`:""}>${NA[k.e]?`<g stroke="rgba(0,0,0,.3)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))">${NA[k.e].replace(/fill='(#[0-9a-fA-F]{3,6})'/g,(m,h)=>"fill='"+_gid(h)+"'")}</g>`:`<text x="50" y="52" font-size="62" text-anchor="middle" dominant-baseline="central" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${k.i}</text>`}</g>`}</svg>`)};
+/* PNG-арты: если есть файл nft/<название>.png, он ложится поверх SVG; нет файла - остаётся нарисованный SVG */
+const NP=(k,v)=>{if(k.e==="Plush Pepe"&&v)return"";const f=v&&GVF[v];return`<image href="nft/${k.e.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"${f?` style="filter:${f}"`:""} onload="this.parentNode.querySelectorAll(':scope>ellipse,:scope>g').forEach(n=>n.style.display='none')" onerror="this.remove()"/>`};
+const nftArt=(ci,v)=>{const k=CARDS[ci];if(!k)return"";v=vIdx(ci,v);const key="n"+ci+"_"+v;return _ac[key]||(_ac[key]=`<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="90" rx="27" ry="4.5" fill="#000" opacity=".3"/>${k.e==="Plush Pepe"?`<g stroke="rgba(0,0,0,.3)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">${PEPE(v)}</g>`:`<g${v&&GVF[v]?` style="filter:${GVF[v]}"`:""}>${NA[k.e]?`<g stroke="rgba(0,0,0,.3)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))">${NA[k.e].replace(/fill='(#[0-9a-fA-F]{3,6})'/g,(m,h)=>"fill='"+_gid(h)+"'")}</g>`:`<text x="50" y="52" font-size="62" text-anchor="middle" dominant-baseline="central" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${k.i}</text>`}</g>`}${NP(k,v)}</svg>`)};
 const art=ci=>nftArt(ci),artE=e=>artS("e"+e[0]+(e.s||e[3]));
 const NMF=seed=>{const h=hsh(seed);return{H:h%360,sh:(h>>>9)%8,ey:(h>>>12)%4,mo:(h>>>14)%4,dc:(h>>>16)%5}};
 const NM_MOOD=[["Весёлый","Невозмутимый","Удивлённый","Зубастый"],["Блаженный","Сонный","Мечтательный","Ехидный"],["Радостный","Серьёзный","Ошарашенный","Свирепый"],["Хитрый","Загадочный","Изумлённый","Опасный"]],
@@ -364,6 +377,25 @@ $("smk").onclick=async()=>{const k=$("ny").value.toUpperCase().replace(/[^A-Z0-9
   try{await db("stocks/"+k,"PUT",{n,i:$("ne").value.trim().slice(0,4)||"📈",b,v:.03,cap,own:"admin",on:"Админ",ts:Date.now()});$("smsg").textContent="Создана: "+k+" ✅";sload()}catch(e){$("smsg").textContent=EW()}};
 document.querySelectorAll(".dock button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".dock button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));try{sessionStorage.setItem("kxp",b.dataset.p)}catch(e){}window.scrollTo(0,0)});
 try{const q=sessionStorage.getItem("kxp");if(q){const b=document.querySelector('.dock button[data-p="'+q+'"]');b&&b.click()}}catch(e){}
+
+/* ===== Приколы ===== */
+(()=>{const F=id=>document.getElementById(id),rnd=x=>x[Math.floor(Math.random()*x.length)],wait=ms=>new Promise(r=>setTimeout(r,ms));
+let my="";try{my=localStorage.getItem("kx_fid")||""}catch(e){}F("fid").value=my;
+F("fid").oninput=()=>{try{localStorage.setItem("kx_fid",F("fid").value.trim())}catch(e){}};
+const conf=()=>{for(let i=0;i<80;i++){const p=document.createElement("i");p.className="cf";p.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360} 90% 60%);animation-duration:${1.5+Math.random()*1.8}s;animation-delay:${Math.random()*.4}s;transform:rotate(${Math.random()*360}deg)`;document.body.appendChild(p);setTimeout(()=>p.remove(),4000)}};
+const send=async(kx,gem,tx,m)=>{const id=F("fid").value.trim();if(!DB){m.textContent="База не найдена";return false}if(!/^\d{1,9}$/.test(id)){m.textContent="Впиши свой ID сверху";return false}
+  try{await db("inbox/"+id,"POST",{t:"gift",kx,gem,tx:String(tx).slice(0,60),fn:"Админ",ts:await T()});return true}catch(e){m.textContent=EW();return false}};
+const PR=[["💸",1000,0,"Мелочь, а приятно",30],["💰",10000,0,"Неплохо!",25],["🤑",100000,0,"Ого, масштаб",15],["💎",0,5,"Токены подъехали",12],["👑",0,50,"Королевский дроп",6],["🚀",1e9,500,"ДЖЕКПОТ!!!",1],["🫥",0,0,"Колесо пожало плечами",11]];
+let spin=false;F("fspin").onclick=async()=>{if(spin)return;const m=F("fmsg"),w=F("fwh");let t=Math.random()*PR.reduce((s,p)=>s+p[4],0),pr=PR[PR.length-1];for(const p of PR){if((t-=p[4])<0){pr=p;break}}
+  spin=true;m.textContent="";for(let i=0;i<24;i++){w.textContent=rnd(PR)[0];await wait(50+i*i*1.2)}w.textContent=pr[0];
+  if(pr[1]||pr[2]){m.textContent="Выпало: "+pr[3]+" ("+(pr[1]?fmt(pr[1])+" $ ":"")+(pr[2]?pr[2]+" ◈":"")+"). Отправляю…";if(await send(pr[1],pr[2],pr[3],m)){m.textContent="Выпало: "+pr[3]+" ✅ (придёт за несколько секунд)";conf()}}else m.textContent=pr[3];spin=false};
+document.querySelectorAll("#p-fun [data-g]").forEach(b=>b.onclick=async()=>{const[kx,gem,tx]=b.dataset.g.split("|"),m=F("fgm");m.textContent="Отправляю…";if(await send(+kx,+gem,tx,m)){m.textContent=tx+" ✅";conf()}});
+const JK=["Технические работы: биржа ушла за шаурмой 🌯","Внимание! Пепе следит за вашими апгрейдами 🐸","Курс доллара стабилен. Курс админа - нет","Если вы это читаете, вам пора открыть кейс","Админ проверил - рандом честный. Почти 🎲","Сегодня удача принимает только по записи 🍀","Лампа джинна на ремонте, желания временно отменены","Просьба не кормить Снуп Догга после полуночи","Цилиндр найден! Кролика внутри нет 🎩","Проверка связи: если вы живы, нажмите «Открыть»"];
+F("fjoke").onclick=async()=>{const m=F("fjm");if(!DB){m.textContent="База не найдена";return}const text=rnd(JK);
+  try{await db("announce","PUT",{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,h:1,ts:await T()});m.textContent="Опубликовано ✅ «"+text+"»";conf()}catch(e){m.textContent=EW()}};
+const mk=v=>()=>{const b=document.querySelector('#p-stocks [data-m="'+v+'"]');b&&b.click()};F("frally").onclick=mk("2.5");F("fcrash").onclick=mk("0.5");
+F("fdisco").onclick=()=>document.documentElement.classList.toggle("disco");F("fconf").onclick=conf;
+F("fball").onclick=()=>{F("fbm").textContent="🎱 "+rnd(["Бесспорно","Даже не думай","Спроси позже","Пепе одобряет","Знаки говорят «да»","Перспективы туманны","Сначала апгрейд, потом вопросы","Определённо нет"])}})();
 
 /* ===== события рынка, подарки, объявления, бэкап, выход ===== */
 async function mkt(k){const msg=$("mmsg");if(!DB){msg.textContent="База не найдена";return}
