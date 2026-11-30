@@ -569,8 +569,8 @@ try{applyTheme(localStorage.getItem("kx_theme")||"auto")}catch(e){}
 </section>
 
 <section id="mk" class="sec mk">
+  <h3 data-t="Лоты игроков"></h3><div id="mkbar" class="mkbar"></div><div class="grid" id="mlots"></div>
   <h3 data-t="Мои лоты"></h3><div class="grid" id="mine"></div>
-  <h3 data-t="Лоты игроков"></h3><div class="grid" id="mlots"></div>
 </section>
 
 <section id="trd" class="sec">
@@ -832,8 +832,11 @@ const PEPE=v=>{const q=PEPP[v]||PEPP[0],n=PEPP[v]?v:0,G=(id,a,b,r)=>`<${r?"radia
 ${q.g?"<circle cx='52' cy='66' r='24' fill='url(#pg)' stroke='none'/>":""}<path d='M52 86C27 69 27 48 41 48C47 48 51 51 52 56C53 51 57 48 63 48C77 48 77 69 52 86z' fill='url(#ph${n})' stroke='${q.h[1]}' stroke-width='1.4'/>
 <path d='M26 56C36 71 52 77 65 68' fill='none' stroke='${q.o}' stroke-width='9.5' stroke-linecap='round'/><path d='M26 56C36 71 52 77 65 68' fill='none' stroke='${q.a}' stroke-width='6' stroke-linecap='round'/>
 <path d='M79 54C71 67 60 73 47 71' fill='none' stroke='${q.o}' stroke-width='9.5' stroke-linecap='round'/><path d='M79 54C71 67 60 73 47 71' fill='none' stroke='${q.g?"#ffd23a":q.a}' stroke-width='6' stroke-linecap='round'/>${sp}`};
-/* PNG-арты: если есть файл nft/<название>.png, он ложится поверх SVG; нет файла - остаётся нарисованный SVG */
-const NP=(k,v)=>{if(k.e==="Plush Pepe"&&v)return"";const f=v&&(k.e==="Voodoo Doll"?VGF:GVF)[v];return`<image href="nft/${k.e.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"${f?` style="filter:${f}"`:""} onload="this.parentNode.querySelectorAll(':scope>ellipse,:scope>g').forEach(n=>n.style.display='none')" onerror="this.remove()"/>`};
+/* PNG-арты: если есть файл nft/<название>.png, он ложится поверх SVG; нет файла - остаётся нарисованный SVG. Plush Pepe: nft/plush-pepe-<вариант>.png, иначе основной PNG + CSS-фильтр (PPF) */
+const PPF=["","saturate(1.7) brightness(.82) contrast(1.12)","sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.12)","sepia(1) saturate(3) hue-rotate(235deg) brightness(.95)"];
+const NP=(k,v)=>{const s=k.e.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),pp=k.e==="Plush Pepe",f=v&&(k.e==="Voodoo Doll"?VGF:pp?PPF:GVF)[v],hide="this.parentNode.querySelectorAll(':scope>ellipse,:scope>g').forEach(n=>n.style.display='none')";
+if(pp&&v&&PPF[v])return`<image href="nft/${s}-${v}.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet" onload="${hide}" onerror="if(this.getAttribute('data-f')){this.remove()}else{this.setAttribute('data-f','1');this.style.filter='${PPF[v]}';this.setAttribute('href','nft/${s}.png')}"/>`;
+return`<image href="nft/${s}.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"${f?` style="filter:${f}"`:""} onload="${hide}" onerror="this.remove()"/>`};
 const nftArt=(ci,v)=>{const k=CARDS[ci];if(!k)return"";v=vIdx(ci,v);const key="n"+ci+"_"+v;return _ac[key]||(_ac[key]=`<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="90" rx="27" ry="4.5" fill="#000" opacity=".3"/>${k.e==="Plush Pepe"?`<g stroke="rgba(0,0,0,.3)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">${PEPE(v)}</g>`:`<g${v&&(k.e==="Voodoo Doll"?VGF:GVF)[v]?` style="filter:${(k.e==="Voodoo Doll"?VGF:GVF)[v]}"`:""}>${NA[k.e]?`<g stroke="rgba(0,0,0,.3)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))">${NA[k.e].replace(/fill='(#[0-9a-fA-F]{3,6})'/g,(m,h)=>"fill='"+_gid(h)+"'")}</g>`:`<text x="50" y="52" font-size="62" text-anchor="middle" dominant-baseline="central" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${k.i}</text>`}</g>`}${NP(k,v)}</svg>`)};
 const art=(ci,v)=>nftArt(ci,v),artE=e=>`<span class="emo" style="font-size:46px;line-height:1;display:block;padding-top:4px">${e[2]}</span>`;
 /* ===== v6: арты-маскоты остаются, названия подобраны под нарисованное; новые ящики для дропов ===== */
@@ -2668,43 +2671,73 @@ try{CHANGELOG.unshift({v:"5.4",d:"28.11.2026",t:["Меню, реставраци
 <script>
 /* ===== v6.0: боты-игроки: торгуют на рынке, стоят в рейтинге, имеют профили ===== */
 (()=>{
-const KEY="kx_bots2",NB=40,TICK=15e3;
-const NM=["Nikita_TON","CryptoLisa","vlad4k","AlexGifts","DarkPepe","mishka99","SantaFlip","Kolya_NFT","tonwhale","SweetCandy","Sasha_K","FloorHunter","gift_lord","MaxTrader","Anya_Drop","ivanich","PlushKing","ZhenyaXD","lunar_snake","VoodooDan","Ghost_77","DashaDrop","Roman_Hodl","pepe_enjoyer","NeoGifts","kitty_cat","Timur_ton","ArtemRich","luckyLena","DiamondHands","Stas_flip","Mila_Gems","yury_sell","TopHat_Tim","oleg_nft","SkyWalker","BigBen","Fox_Trader","grisha_k","StarDust"];
-const BIO=["Собираю Voodoo Doll","Флиплю подарки","Холд до луны","Ищу редкие фоны","Покупаю ниже флора","Просто люблю NFT","Апгрейд или ничего","","Торгую каждый день","Гифты — это стиль",""];
-const TI=["","","","Флиппер","Охотник за флором","Фанат Voodoo","Гифтовод",""];
-let B=null;
-const bt=id=>B.b.find(b=>b.id===id),lc=l=>({c:l.c,g:l.g,v:l.v|0,cn:l.cn==null?100:l.cn,id:l.id}),cn1=()=>Math.round(rnd(55,100)*10)/10;
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(B))}catch(e){}};
+const KEY="kx_bots3",NB=2400,TICK=15e3,ACT=.15,MAXLOTS=3200;try{localStorage.removeItem("kx_bots2")}catch(e){}
+const NM0=["Nikita_TON","CryptoLisa","vlad4k","AlexGifts","DarkPepe","mishka99","SantaFlip","Kolya_NFT","tonwhale","SweetCandy","Sasha_K","FloorHunter","gift_lord","MaxTrader","Anya_Drop","ivanich","PlushKing","ZhenyaXD","lunar_snake","VoodooDan","Ghost_77","DashaDrop","Roman_Hodl","pepe_enjoyer","NeoGifts","kitty_cat","Timur_ton","ArtemRich","luckyLena","DiamondHands","Stas_flip","Mila_Gems","yury_sell","TopHat_Tim","oleg_nft","SkyWalker","BigBen","Fox_Trader","grisha_k","StarDust"];
+const NA=["Nikita","Alex","Max","Dima","Vlad","Sasha","Kolya","Artem","Ivan","Egor","Misha","Roman","Stas","Oleg","Timur","Anya","Dasha","Lena","Mila","Katya","Sonya","Vika","Olga","Yana","Lisa","Zhenya","Denis","Pavel","Kirill","Gleb","Lev","Ilya","Danil","Yury","Anton","Sergey","Fedya","Vanya","Grisha","Petya","Nastya","Polina","Alisa","Masha","Ira","Tanya","Ruslan","Arsen","Marat","Eldar","Bogdan","Zhora","Tolya","Sema","Rita","Diana","Kostya","Mark","Yan","Nazar"];
+const NW=["TON","NFT","Gift","Flip","Pepe","Drop","Hodl","Whale","Fox","Wolf","Bear","Bull","Moon","Star","Gem","Crypto","Plush","Cigar","Floor","Sniper","Trader","King","Lord","Boss","Ninja","Ghost","Shadow","Neo","Pixel","Turbo","Alpha","Sigma","Cat","Dog","Frog","Rich","Lucky","Dark","Gold","Ice","Fire","Storm","Zen","Chill","Based","Degen","Ape","Shark","Pro","Cash","Candy","Voodoo","Ion","Ruby","Pump","Nova","Dusty","Royal","Cosmo","Mint"];
+NM0.push("Лёха_Крипто","Королева_Гифтов","Дед_Холдер","не_флиплю","Mr_Floor","tg_nomad","ВасяТон","kot_v_sapogah","Sniper_Lotov","GiftMama","Бабушка_NFT","hodl_forever","Ленивый_Кит","TonHamster","Bro_Flip","ПельменьTON","luna_gifts","Dr_Plush","SilentWhale","Тёма_Дроп","MrCandy","pixel_fox","Ксюша_Гифты","KitKat_TON","Zhora_Floor","Rich_Dasha","Floor_Sweeper","голд_пепе","Vitalya_NFT","Sonya_Hodl","just_vova","NFT_Dedushka","coldwallet","Kostyan_TON","HappyHolder","bomzh_fund","Алиса_Флип","Egor_Rare","LastDollar","ton_enjoyer","Пиксель","FlipOrDie","Ruslan_Whale","sweet_floor","MishaGifts","Anton_Hodl","DropMaster","night_trader","Яна_Дроп","BlueChip");
+const NR=["Никита","Саня","Вова","Лёха","Дима","Макс","Тёма","Жека","Костян","Андрюха","Серёга","Ваня","Паша","Гоша","Мишаня","Катя","Настя","Юля","Алёна","Соня","Даша","Ксюша","Оля","Лиза","Вика","Рома","Данила","Егор","Артём","Кирилл","Лера","Аня","Маша","Тима","Богдан","Витя","Гена","Валера","Эльдар","Руслан"],
+NW2=["котик","мемас","хомяк","жаба","кит","лунатик","нфтшник","гифтовод","холдер","флиппер","бро","чел","дед","батя","босс","лорд","принц","магнат","майнер","трейдер","сова","лис","волк","медведь","пельмень","борщ","чебурек","тапок","ёж","енот","пепе","дроп","лампа","цилиндр","сглаз","токен","фон"],
+PRE=["xX","the","real","mr","its","not","i_am","big","lil","tiny","just","only","sir","dr","ex","neo","mini","mega","super","ultra"],
+SUF=["_ton","_nft","_gifts","_flip","_hodl","_trade","_dev","_pro","_xd","_official","_btc","_vip","_tg","_kx","_01","_gg","_rus","_msk","_spb","_kz"],LT={e:"3",o:"0",a:"4",i:"1"};
+let USED=new Set();
+function nick(i){if(i<NM0.length){USED.add(NM0[i].toLowerCase());return NM0[i]}
+  const g=k=>h32(i*61+k),pk=(L,k)=>L[Math.floor(g(k)*L.length)],a=pk(NA,1),b=pk(NW,2),r=pk(NR,5),w=pk(NW2,6),n=10+Math.floor(g(3)*9990),y=String(1985+Math.floor(g(7)*24)).slice(-2);let s;
+  switch(Math.floor(g(4)*22)){case 0:s=a+"_"+b;break;case 1:s=a.toLowerCase()+n%1000;break;case 2:s=b+a;break;case 3:s=a.toLowerCase()+"_"+b.toLowerCase();break;case 4:s=b+"_"+n%10000;break;case 5:s=a+n%100;break;case 6:s=b.toLowerCase()+"_"+a.toLowerCase();break;case 7:s="The"+b+n%100;break;case 8:s=a+b+n%100;break;
+  case 9:s=pk(PRE,8)+"_"+b;break;case 10:s=a.toLowerCase()+pk(SUF,9);break;case 11:s=b.toLowerCase()+pk(SUF,9);break;case 12:s=r+"_"+b;break;case 13:s=r.toLowerCase()+n%1000;break;case 14:s=w+"_"+n%100;break;case 15:s=a.toLowerCase()+"_"+y;break;case 16:s=b.toUpperCase()+n%100;break;case 17:s="xX_"+b+"_Xx";break;case 18:s=a+"__"+b;break;case 19:s=b.toLowerCase().replace(/[eoai]/g,c=>LT[c])+n%100;break;case 20:s=r+n%100;break;default:s=w+"_"+r}
+  s=s.slice(0,16);const base=s;let k=0;while(USED.has(s.toLowerCase())){k++;s=base.slice(0,16-String(k).length)+k}
+  USED.add(s.toLowerCase());return s}
+const HB=["Собираю редкие фоны","Флиплю гифты","Холд до луны","Ищу редкие фоны","Покупаю ниже флора","Просто люблю NFT","Апгрейд или ничего","Торгую каждый день","Гифты — это стиль","Ищу красивые номера","Охочусь за номерами до 100","Ловлю лоты ниже рынка","Не продаю, только коплю","Продаю дорого, беру дёшево","Всё в коллекцию","В поисках иксов","Играю по-крупному","Играю на удачу","Тут ради рейтинга","Хочу в топ-1","Лучше меньше, да лучше","Нищий, но гордый","Скоро буду в топе","Новичок, не бейте","Давно в игре","Открываю дропы пачками","Дропы — моя слабость","Кручу ящики","Сижу на холде","Diamond hands 💎","Бумажные руки — не про меня","Лунный холдер 🌙","Купил на хаях, держу","Скупаю на дне","Ловлю дно","Фиксирую прибыль","Фармлю баланс","Закрываю квесты","Бонус каждый день","Гоняюсь за раритетами","Хочу Абсолют","Раритеты — наше всё","Люблю красные фоны","Обожаю золотые фоны","Фон решает","Фоны важнее карт","Только голограммы","Голограмма и радуга","Мой стиль — минимализм","Тише едешь — дальше будешь","Жду скидку на дроп","Слежу за биржей","Строю бизнесы на карте","Мой бизнес — нефть","Майню и не жалуюсь","Налог на богатство — боль","Налоги не люблю","Копейка рубль бережёт","Каждый цент на счету","Считаю каждый доллар","Без паники, только холд","На связи 24/7","Онлайн по вечерам","Заходи, обменяемся","Обмен? Пиши в ЛС","Дарю дубли друзьям","Ищу друзей для обмена","Тихо торгую","Профит или ничего","Профит — моя религия","В плюсе всегда","В минусе, но с улыбкой","Вечный оптимист","Верю в лунную миссию","Слежу за китами","Кит на минималках","Малыш среди китов","Скоро стану китом","Расту потихоньку","Шаг за шагом","Мелочь, а приятно","Люблю, когда зелёное","Коллекционер со стажем","Коллекционирую всё подряд","Собираю сеты","Сеты — моя страсть","Ловлю акции","Всё ради сета","Работаю на холд","Работаю на кэш","Живу ради флипов","Флип — мой хлеб","Закупаюсь по ночам","Торговля — это искусство","Рынок любит терпеливых","Терпение и холд","Терпеливый как скала","Спокойствие и баланс","Топы смотрят на меня","Гонюсь за топами","Люблю красивые карточки","Карточки — это круто","Люблю цифры и графики","Графики не врут","Анализирую лоты","Лоты сами себя не купят","Беру всё, что блестит","Блестящее — моё","Без стратегии, но с азартом","Азарт — наше всё","Ставлю всё на удачу","Удача любит смелых","Смелый и богатый","Бедный и смелый","Играю ради фана","Ради фана и профита","Здесь без драмы","Только позитив","Всем добра","Всем мир и профит","Ку, я тут","Привет, я новенький","Привет всем","Хай, давайте торговать","Покупаю быстро, продаю медленно","Продаю быстро, покупаю медленно","Всегда на чиле","Чил и торговля","Чилю на холде","Пью чай и торгую","Кофе и лоты","Лучший флиппер района","Флиппер-любитель","Охотник за скидками","Охотник на лоты","Снайпер лотов","Скупаю дешёвое","Дорогое тоже скупаю"];
+const GV=["Собираю","Коплю на","Холдю","Флиплю","Ищу","Охочусь за","Фанат","Мечтаю о","Люблю","Только","Беру","Меняю","Скупаю","Лутаю"];
+const P2=["Холд","Флип","Торгую","Скупаю","Продаю","Крутю дропы","Апгрейжу","Копаю"],S2=["каждый день","по ночам","на сдачу","без паники","с утра","ради фана","без эмоций","на удачу","по чуть-чуть","на всю катушку"];
+const GN=CARDS.map(k=>k.e.replace(/'/g,"")),BL=[],BS=new Set(),addB=t=>{if(t.length<=40&&!BS.has(t)){BS.add(t);BL.push(t)}};
+const OB=["рарки","фоны","дубли","иксы","профит","лоты","красные фоны","золотые фоны","раритеты","номера до 1000","голограммы","сеты","халяву","скидки","низкие номера","редкие модели","топ-1","новые коллекции","дроп-ящики","китов","флор","лунные карты"],
+V2=["Гоняюсь за","Копаю","Ловлю","Жду","Мечтаю про","Живу ради","Тащу","Выбиваю","Вылавливаю","Не отдам","Обожаю","Нужны","Всегда беру","Копил на","Лутаю","Сижу на","Рву","Охочусь на"],
+GL=["Цель","План","Мечта","Задача","Миссия"],GO=["собрать сет","выбить Абсолют","иметь 100к","стать китом","войти в топ-10","купить Plush Pepe","выбить Durov's Cap","удвоить баланс","закрыть квесты","собрать все фоны","выйти в плюс","накопить на Ion Gem"],GT=["до лета","к весне","до конца сезона","к НГ","потихоньку","на неделе","в этом сезоне","без спешки"],
+RL=["Трейдер","Коллекционер","Холдер","Флиппер","Новичок","Ветеран","Скупщик","Охотник","Нищеброд","Гифтовод","Перекуп","Аналитик","Фармер","Лудоман","Мечтатель"],
+MT=["всё по плану","без паники","в плюсе","на связи","ничего личного","только холд","вечный оптимист","без лишних слов","пишите в ЛС","сделки быстро","не спамить","ищу обмен","дорого не беру","всегда онлайн","офлайн до вечера","тут давно","профит любит тишину","удача любит смелых","дроп решает","ловлю дно","иксы будут","всё в коллекцию","без лимита","минус — это опыт","холд и точка"],
+E1=["Collecting","Hunting","Flipping","Holding","Stacking","Chasing","Sweeping","Grinding for"],E2=["floor","rare backgrounds","low numbers","gifts","shiny stuff","cheap lots","green candles","the moon","big wins","new drops"];
+["Лунатик на холде","Кормлю хомяка в TON","Мама, я в топе","Нет денег, есть мечта","Купил дёшево — продал дорого","Всё потеряно, но я держусь","Где мой Plush Pepe?","Дайте иксов","Сначала ящики, потом сон","Опять проспал флор","Люблю котиков и NFT","Кот сказал холдить","Лучший флиппер двора","Фоны мне снятся","Не сплю, жду лот","Жена не знает про гифты","Копилка на Ion Gem","Лампа джинна — мой выбор","Cигары и профит","Я тут за Абсолютом"].forEach(addB);
+V2.forEach(v=>OB.concat(GN).forEach(o=>addB(v+" "+o)));GL.forEach(a=>GO.forEach(b=>GT.forEach(c=>addB(a+": "+b+" "+c))));RL.forEach(a=>MT.forEach(b=>addB(a+" · "+b)));E1.forEach(a=>E2.concat(GN).forEach(b=>addB(a+" "+b)));
+HB.forEach(addB);GV.forEach(v=>GN.forEach(n=>addB(v+" "+n)));P2.forEach(a=>S2.forEach(b=>addB(a+" "+b)));
+for(let q=0,E=["🔥","💎","🚀","😎","🌙"];BL.length<NB+300&&q<5;q++){const n0=BL.length;for(let k=0;k<n0;k++)addB(BL[k]+" "+E[q])}
+for(let i=BL.length-1;i>0;i--){const j=Math.floor(h32(i*31+7)*(i+1)),x=BL[i];BL[i]=BL[j];BL[j]=x}
+const gcd=(a,b)=>b?gcd(b,a%b):a;let PS=997;while(gcd(PS,BL.length)!==1)PS++;
+const bioOf=i=>h32(i*17+5)<.2?"":BL[(i*PS+7)%BL.length];
+const TI=["","","","","","Флиппер","Охотник за флором","Фанат Voodoo","Гифтовод","Коллекционер","Холдер","Снайпер лотов","Скупщик","Перекуп","Новичок","Ветеран рынка","Гифтоман","Трейдер","Кит","Мелкий кит","Раритетчик","Лунатик","Фоновый маньяк","Скупщик дна","Ловец иксов","Снайпер флора","Гроза лотов","Тихий трейдер","Дропер"];
+let B=null,LI=null,BI=null;
+const bt=id=>{if(!BI)BI=new Map(B.b.map(b=>[b.id,b]));return BI.get(id)},addLot=o=>{while(B.lots.some(x=>x.id===o.id))o.id=1+rn(30000);B.lots.push(o);LI=null},lc=l=>({c:l.c,g:l.g,v:l.v|0,cn:l.cn==null?100:l.cn,id:l.id}),cn1=()=>Math.round(rnd(55,100)*10)/10;
+const PK=new Set(["bio","ti","em","fi","nc","bn","mn","vl"]),persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(B,(k,v)=>PK.has(k)?undefined:v))}catch(e){}};
 function rc(maxv){const L=[];CARDS.forEach((k,i)=>{if(k.p<=maxv)L.push(i)});if(!L.length)return null;
   const c=wpick(L,i=>Math.pow(CARDS[i].p,.4));return{c,g:pickBg(),v:rollVar(c),cn:cn1(),id:Math.random()<.04?1+rn(99):1+rn(30000)}}
 const online=(b,t)=>h32(b.i*7919+Math.floor(t/12e5))<.35;
-const lotsOf=b=>B.lots.filter(l=>l.s===b.id);
+const lotsOf=b=>{if(!LI){LI=new Map();B.lots.forEach(l=>{let a=LI.get(l.s);if(!a)LI.set(l.s,a=[]);a.push(l)})}return LI.get(b.id)||[]};
 const capOf=b=>b.bal+b.inv.concat(lotsOf(b)).reduce((s,c)=>s+val(c),0);
 function cosm(b){const cap=capOf(b),h=k=>h32(b.i*131+k),pk=(L,k)=>L.length?L[Math.floor(h(k)*L.length)].id:"";
   b.fi=h(1)<.7?pk(FRA.filter(f=>f.id!=="y26"&&f.p<=cap*.5),2):"";
   b.nc=h(3)<.8?pk(NCS.filter(f=>f.p<=cap*.25),4):"";b.bn=h(5)<.6?pk(BNS.filter(f=>f.p<=cap*.25),6):"";
-  b.em=h(7)<.45?EMS[Math.floor(h(8)*EMS.length)]:"";b.bio=BIO[Math.floor(h(9)*BIO.length)];b.ti=TI[Math.floor(h(10)*TI.length)];
+  b.em=h(7)<.45?EMS[Math.floor(h(8)*EMS.length)]:"";b.bio=bioOf(b.i);b.ti=TI[Math.floor(h(10)*TI.length)];
   b.mn=cap>3e4?2:cap>1e4?1:0;b.vl=0}
-function mkBot(i){const W=Math.round(12*Math.exp(h32(i*977+3)*8.4)),b={i,id:String(7000100+i),n:NM[i%NM.length],bal:W*.2,W,sp:Math.round(W*(.4+h32(i+9))),inv:[],la:Date.now()-rn(720)*6e4,kc:h32(i*13+1)<.3?+(h32(i*7+2)*.25).toFixed(2):0};
+function mkBot(i){const W=Math.round(12*Math.exp(h32(i*977+3)*8.4)),b={i,id:String(7000100+i),n:nick(i),bal:W*.2,W,sp:Math.round(W*(.4+h32(i+9))),inv:[],la:Date.now()-rn(720)*6e4,kc:h32(i*13+1)<.3?+(h32(i*7+2)*.25).toFixed(2):0};
   let rem=W*.8,g=0;while(rem>=1.2&&b.inv.length<14&&g++<60){const c=rc(rem*.85);if(!c)break;const v=val(c);if(v>rem)continue;b.inv.push(c);rem-=v}
   b.bal+=rem;B.b.push(b);cosm(b);
   const top=b.inv.slice().sort((x,y)=>val(y)-val(x))[0];b.av=top&&h32(i*5+4)<.4?{c:top.c,g:top.g}:DAV[i%DAV.length]}
-function init(){B={v:2,t:Date.now(),b:[],lots:[]};for(let i=0;i<NB;i++)mkBot(i);
-  B.b.filter((b,i)=>i%3===0).forEach(b=>{if(b.inv.length){const c=b.inv.splice(rn(b.inv.length),1)[0];B.lots.push(Object.assign({},c,{price:Math.max(.5,r2(val(c)*rnd(1,1.2))),s:b.id,sn:b.n,ts:Date.now()-rn(30)*6e4}))}});
+function init(){B={v:2,t:Date.now(),b:[],lots:[]};LI=null;BI=null;USED=new Set();for(let i=0;i<NB;i++)mkBot(i);
+  B.b.filter((b,i)=>i%2===0).forEach(b=>{for(let q=0,m=Math.random()<.5?2:1;q<m;q++)if(b.inv.length>1){const c=b.inv.splice(rn(b.inv.length),1)[0];addLot(Object.assign({},c,{price:Math.max(.5,r2(val(c)*rnd(1,1.2))),s:b.id,sn:b.n,ts:Date.now()-rn(30)*6e4}))}});
   /* закреплённые лоты со скрина: Voodoo Doll на разных фонах */
   const vd=CARDS.findIndex(k=>k.e==="Voodoo Doll"),gb=e=>BGS.findIndex(x=>x.e===e);
-  [[5576,0,"Cobweb",47.91,2],[8476,1,"Dusty Mauve",47.92,7],[13231,2,"Terracotta",47.94,11]].forEach(a=>{const s=B.b[a[4]];B.lots.push({id:a[0],c:vd,g:gb(a[2]),v:a[1],cn:100,price:a[3],s:s.id,sn:s.n,ts:Date.now(),pin:1})});
+  [[5576,0,"Cobweb",47.91,2],[8476,1,"Dusty Mauve",47.92,7],[13231,2,"Terracotta",47.94,11]].forEach(a=>{const s=B.b[a[4]];addLot({id:a[0],c:vd,g:gb(a[2]),v:a[1],cn:100,price:a[3],s:s.id,sn:s.n,ts:Date.now(),pin:1})});
   persist()}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.v===2&&d.b&&d.b.length===NB&&d.b.every(b=>b.inv.every(c=>CARDS[c.c]&&BGS[c.g]))){B=d;return}}catch(e){}init()}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.v===2&&d.b&&d.b.length===NB&&d.b.every(b=>b.inv.every(c=>CARDS[c.c]&&BGS[c.g]))){B=d;LI=null;BI=null;B.lots.forEach(l=>{if(!l.pin&&l.id===undefined)l.id=1+rn(30000)});B.b.forEach(cosm);return}}catch(e){}init()}
 function round(){const now=Date.now();let sold=0;
-  B.lots=B.lots.filter(l=>{if(l.pin)return true;if(now-l.ts>3e6){const b=bt(l.s);if(b)b.inv.push(lc(l));return false}return true});
-  B.b.forEach(b=>{const on=online(b,now);if(on)b.la=now;const r=on?Math.random()*.6:1,my=lotsOf(b);
-    if(r<.07&&b.inv.length&&my.length<3&&B.lots.length<45){const c=b.inv.splice(rn(b.inv.length),1)[0];B.lots.push(Object.assign({},c,{price:Math.max(.5,r2(val(c)*rnd(1,1.2))),s:b.id,sn:b.n,ts:now}));b.la=now}
+  B.lots=B.lots.filter(l=>{if(l.pin)return true;if(now-l.ts>3e6){const b=bt(l.s);if(b)b.inv.push(lc(l));return false}return true});LI=null;
+  B.b.forEach(b=>{const on=online(b,now);if(on)b.la=now;const r=on&&Math.random()<ACT?Math.random()*.6:1,my=lotsOf(b);
+    if(r<.07&&b.inv.length&&my.length<3&&B.lots.length<MAXLOTS){const c=b.inv.splice(rn(b.inv.length),1)[0];addLot(Object.assign({},c,{price:Math.max(.5,r2(val(c)*rnd(1,1.2))),s:b.id,sn:b.n,ts:now}));b.la=now}
     else if(r<.15){const ok=l=>l.price<=b.bal*.8&&l.price/val(l)<=1.08,
         pool=B.lots.filter(l=>!l.pin&&l.s!==b.id&&now-l.ts>45e3&&ok(l)).map(l=>({l,own:0})).concat((S.list||[]).filter(l=>l.loc&&now-l.ts>8e3&&ok(l)).map(l=>({l,own:1})));
-      if(pool.length){const q=pool[rn(pool.length)],l=q.l;b.bal-=l.price;b.sp+=l.price;b.la=now;b.inv.push(lc(l));
+      if(pool.length){const ow=pool.filter(x=>x.own),q=ow.length&&Math.random()<.2?ow[rn(ow.length)]:pool[rn(pool.length)],l=q.l;b.bal-=l.price;b.sp+=l.price;b.la=now;b.inv.push(lc(l));
         if(q.own){const a=r2(l.price*(modOn("nofee")?1:Math.min(1,FEE+SUB().fe)));S.bal+=a;S.list=S.list.filter(x=>x!==l);sold++;toast(tt("{0} купил твою карточку: +{1} $",b.n,fmt(a)))}
-        else{const s=bt(l.s);if(s){s.bal+=r2(l.price*.95);s.la=now}B.lots=B.lots.filter(x=>x!==l)}}}
+        else{const s=bt(l.s);if(s){s.bal+=r2(l.price*.95);s.la=now}B.lots=B.lots.filter(x=>x!==l);LI=null}}}
     else if(r<.19){const cs=CASES.filter(c=>!c.gem&&c.price<=b.bal*.5);if(cs.length){const c=cs[rn(cs.length)],k=roll1(c);b.bal-=c.price;b.sp+=c.price;b.inv.push({c:k.c,g:k.g,v:rollVar(k.c),cn:cn1(),id:1+rn(30000)});b.la=now}}
     else if(r<.22&&b.inv.length>3){b.inv.sort((x,y)=>val(x)-val(y));b.bal+=val(b.inv.shift())*.85}
     const T=b.W*(1+.25*Math.sin(now/36e5+b.i)),cap=capOf(b);if(cap<T)b.bal+=(T-cap)*.02;if(b.bal<3)b.bal+=rnd(2,8);
@@ -2715,10 +2748,37 @@ function rows(){const o={};B.b.forEach(b=>{const all=b.inv.concat(lotsOf(b)).sor
 function mergeTB(){if(!B)return false;TB=TB&&typeof TB==="object"?TB:{};Object.assign(TB,rows());if(!DB_URL||!TB[S.uid])TB[String(S.uid)]=myTop();return true}
 /* переопределения: рынок, лоты, рейтинг */
 const _tp=tpull;tpull=async function(){try{await _tp()}catch(e){}mergeTB();if(cur==="tops")rTops()};
-const _rm=rMarket;rMarket=function(){const keep=M;M=keep.concat((B?B.lots:[]).filter(l=>!keep.some(x=>x.id===l.id)));try{_rm()}finally{M=keep}};
+/* рынок по коллекциям: выбираешь карту — видишь все лоты */
+let MC=-1,MS="p",MQ="",MG=-1,LIM=60,MSIG="";
+Object.assign(EN,{"Название карты":"Card name","№ карты":"Card #","Цена ↑":"Price ↑","Цена ↓":"Price ↓","Больше лотов":"Most lots","Выгодные":"Best deals","Номер ↑":"Number ↑","Все фоны":"All backgrounds","Мгновенная продажа":"Instant sell","Продать":"Sell","от":"from","лотов":"lots","флор":"floor","Показать ещё":"Show more","Нет лотов этой карты":"No lots for this card","Ничего не найдено":"Nothing found","Рынок пуст":"Market is empty","самая дешёвая из {0}":"cheapest of {0}"});
+{const s=document.createElement("style");s.textContent=`.mkbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.mkbar input,.mkbar select{flex:1 1 130px;min-width:0;margin:0;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:var(--p2);color:var(--text);font:600 14px var(--fb)}.mkh{display:flex;align-items:center;gap:10px;width:100%}.mkh b{font:700 17px var(--fd);flex:1;min-width:0}#mkst{width:100%;margin:0}.mkt{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:12px}.mt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px;border-radius:22px;border:2px solid #ffffff22;color:#fff;text-align:center;text-shadow:0 1px 3px #000a;cursor:pointer;overflow:hidden}.mt:active{transform:scale(.97)}.mti{width:92px;height:92px}.mti svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}.mt b{font:700 13px var(--fd)}.mtp{font:800 15px var(--fb)}.mt small{opacity:.85;font-size:11px}.mis{background:var(--panel);color:var(--text);text-shadow:none;border-color:var(--line);justify-content:center;cursor:default}.mis .mi{font-size:40px;line-height:1}.mis .mtp{font-size:22px}.mis .btn{width:100%}.mkmore{grid-column:1/-1}`;document.head.appendChild(s)}
+const allLots=()=>{const ids=new Set(M.map(x=>x.id));return M.concat((B?B.lots:[]).filter(l=>!ids.has(l.id)))},
+ opts=a=>a.map(([v,t])=>`<option value="${v}">${tt(t)}</option>`).join("");
+function mkBar(){const bar=$("mkbar"),ov=MC<0;
+  bar.innerHTML=(ov?"":`<div class="mkh"><button class="btn alt sm" data-a="mkcol" data-v="-1">←</button><b>${esc(CARDS[MC].n)}</b></div>`)+`<input id="mkq" ${ov?"":'inputmode="numeric"'} autocomplete="off" placeholder="${tt(ov?"Название карты":"№ карты")}"><select id="mks">${opts(ov?[["p","Цена ↑"],["d","Цена ↓"],["n","Больше лотов"]]:[["p","Цена ↑"],["d","Цена ↓"],["v","Выгодные"],["n","Номер ↑"]])}</select>${ov?"":`<select id="mkg"><option value="-1">${tt("Все фоны")}</option>${BGS.map((b,i)=>`<option value="${i}">${esc(b.n)}</option>`).join("")}</select><div class="hint" id="mkst"></div>`}`;
+  $("mkq").value=MQ;$("mks").value=MS;$("mkq").oninput=e=>{MQ=e.target.value;LIM=60;mkList()};$("mks").onchange=e=>{MS=e.target.value;LIM=60;mkList()};
+  if(MC>=0){$("mkg").value=MG;$("mkg").onchange=e=>{MG=+e.target.value;LIM=60;mkList()}}}
+function mkList(){const L=allLots().filter(l=>l.s!==S.uid),box=$("mlots");
+  if(MC<0){const g=new Map();L.forEach(l=>{let a=g.get(l.c);if(!a)g.set(l.c,a={c:l.c,n:0,min:1e99,lot:l});a.n++;if(l.price<a.min){a.min=l.price;a.lot=l}});
+    let A=[...g.values()];if(MQ){const q=MQ.toLowerCase();A=A.filter(a=>CARDS[a.c].e.toLowerCase().includes(q)||CARDS[a.c].r.toLowerCase().includes(q))}
+    A.sort(MS==="n"?(x,y)=>y.n-x.n:MS==="d"?(x,y)=>y.min-x.min:(x,y)=>x.min-y.min);box.className="grid mkt";
+    box.innerHTML=A.map(a=>`<div class="mt" data-a="mkcol" data-v="${a.c}" style="background:${BGS[a.lot.g].css}"><div class="mti">${art(a.c,a.lot.v|0)}</div><b>${esc(CARDS[a.c].n)}</b><div class="mtp">${tt("от")} ${fmt(a.min)} $</div><small>${a.n} ${tt("лотов")}</small></div>`).join("")||`<span class="hint">${tt(L.length||MQ?"Ничего не найдено":DB_URL?"Рынок пуст":"Онлайн недоступен")}</span>`;return}
+  const all=L.filter(l=>l.c===MC),fl=all.length?Math.min(...all.map(l=>l.price)):0;let A=all;if(MG>=0)A=A.filter(l=>l.g===MG);const q=MQ.replace(/\D/g,"");if(q)A=A.filter(l=>String(l.id||"").includes(q));
+  A=A.slice().sort(MS==="d"?(x,y)=>y.price-x.price:MS==="v"?(x,y)=>x.price/val(x)-y.price/val(y):MS==="n"?(x,y)=>(+x.id||0)-(+y.id||0):(x,y)=>x.price-y.price);
+  if($("mkst"))$("mkst").textContent=all.length?`${all.length} ${tt("лотов")} · ${tt("флор")} ${fmt(fl)} $`:tt("Нет лотов этой карты");
+  const mine=S.inv.filter(c=>c.c===MC).sort((x,y)=>val(x)-val(y)),c0=mine[0];box.className="grid mkt";
+  box.innerHTML=(c0&&MG<0&&!q?`<div class="mt mis"><div class="mi">⚡</div><b>${tt("Мгновенная продажа")}</b><div class="mtp">${fmt(fl2(val(c0)*sellRate()))} $</div><small>${tt("самая дешёвая из {0}",mine.length)}</small><button class="btn sm" data-a="mkisell" data-v="${c0.id}">${tt("Продать")}</button></div>`:"")+
+   A.slice(0,LIM).map(l=>{const r=l.price/val(l);return `<div class="item">${cardHTML(l)}<div class="sub">${esc(l.sn)}</div><button class="btn sm" data-a="buy" data-v="${esc(l.id)}" ${S.bal<l.price?"disabled":""}>${tt("Купить")} ${fmt(l.price)} <span class="${r<1?"good":"bad"}">(${Math.round(r*100)}%)</span></button></div>`}).join("")+
+   (A.length>LIM?`<button class="btn alt mkmore" data-a="mkmore">${tt("Показать ещё")} (${A.length-LIM})</button>`:"")||`<span class="hint">${tt(all.length?"Ничего не найдено":"Нет лотов этой карты")}</span>`}
+const _rm=rMarket;rMarket=function(){
+  $("mine").innerHTML=S.list.length?S.list.map(l=>`<div class="item">${cardHTML(l)}<div class="sub">${tt("Твоя цена:")} <b>${fmt(l.price)}</b></div><button class="btn alt sm" data-a="unlist" data-v="${esc(l.id)}">${tt("Снять")}</button></div>`).join(""):`<span class="hint">${tt("Пусто")}</span>`;
+  if(MSIG!==String(MC)){MSIG=String(MC);mkBar()}mkList()};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,v=el.dataset.v;
+  if(a==="mkcol"){MC=+v;MS="p";MQ="";MG=-1;LIM=60;rMarket();$("mkbar").scrollIntoView({block:"start"})}
+  else if(a==="mkmore"){LIM+=60;mkList()}else if(a==="mkisell"){sell(+v);rMarket()}});
 const _buy=buy;buy=function(k){const l=B&&B.lots.find(x=>String(x.id)===String(k));if(!l)return _buy(k);
   if(S.bal<l.price){toast(tt("Не хватает $ 😕"));return}
-  S.bal-=l.price;B.lots=B.lots.filter(x=>x!==l);const s=bt(l.s);if(s){s.bal+=r2(l.price*.95);s.la=Date.now()}
+  S.bal-=l.price;B.lots=B.lots.filter(x=>x!==l);LI=null;const s=bt(l.s);if(s){s.bal+=r2(l.price*.95);s.la=Date.now()}
   S.inv.push(newItem(lc(l),S.inv.some(x=>x.id===l.id)?0:l.id));persist();toast(tt("Куплено: {0}",CARDS[l.c].n));upd();rMarket();rInv();rProf()};
 const _dl=doList;doList=async function(id){if(DB_URL)return _dl(id);
   const p=r2(+$("pr").value);if(!(p>=.5)){toast("Укажи цену от 0.50 $");return}
@@ -2727,11 +2787,11 @@ const _dl=doList;doList=async function(id){if(DB_URL)return _dl(id);
   S.list.push(Object.assign({id:c.id,price:p,loc:1,ts:Date.now()},frz(c)));closeM();toast(tt("Карточка выставлена на рынок"));save();rInv();rMarket();rProf()};
 const _ul=unlist;unlist=async function(k){const i=S.list.findIndex(x=>String(x.id)===String(k)&&x.loc);
   if(i<0)return _ul(k);const l=S.list.splice(i,1)[0];S.inv.push(newItem(l,S.inv.some(x=>x.id===l.id)?0:l.id));save();rMarket();rInv();rProf()};
-function tickB(){if(LOCK||!B)return;const n=Math.max(1,Math.min(40,Math.floor((Date.now()-B.t)/TICK)));for(let i=0;i<n;i++)round();persist();
+function tickB(){if(LOCK||!B)return;const n=Math.max(1,Math.min(5,Math.floor((Date.now()-B.t)/TICK)));for(let i=0;i<n;i++)round();persist();
   if(cur==="mk"&&!$("modal").classList.contains("on"))rMarket();if(cur==="tops"&&mergeTB())rTops()}
 load();mergeTB();setTimeout(tickB,3000);setInterval(tickB,TICK);
 try{CHANGELOG.unshift({v:"6.0",d:"28.11.2026",t:["Реальная экономика 💸","Real economy 💸"],it:[["Цены карт близки к реальным floor-ценам NFT-подарков, с копейками ($1.22 и т. д.). Прогресс сезона сброшен","Card prices follow real NFT gift floor prices, with cents ($1.22 etc.). Season progress reset"],["Voodoo Doll: три модели и три новых фона","Voodoo Doll: three models and three new backgrounds"],["Апгрейдер: убран фильтр «Только раритет», цели считаются с точностью до центов","Upgrader: removed the “Rarity only” filter, targets are exact to the cent"]]});
-CHANGELOG.unshift({v:"6.1",d:"29.11.2026",t:["Новые NFT-подарки 🎁","New NFT gifts 🎁"],it:[["9 новых коллекций: Vice Cream, Toy Bear, Hex Pot, Lucky Locket, Vintage Cigar, Loot Bag, Crystal Ball, Precious Peach, Durov's Cap","9 new collections: Vice Cream, Toy Bear, Hex Pot, Lucky Locket, Vintage Cigar, Loot Bag, Crystal Ball, Precious Peach, Durov's Cap"]]})}catch(e){}
+CHANGELOG.unshift({v:"6.1",d:"29.11.2026",t:["Новые NFT-подарки 🎁","New NFT gifts 🎁"],it:[["9 новых коллекций: Vice Cream, Toy Bear, Hex Pot, Lucky Locket, Vintage Cigar, Loot Bag, Crystal Ball, Precious Peach, Durov's Cap","9 new collections: Vice Cream, Toy Bear, Hex Pot, Lucky Locket, Vintage Cigar, Loot Bag, Crystal Ball, Precious Peach, Durov's Cap"]]});CHANGELOG.unshift({v:"6.2",d:"01.12.2026",t:["Рынок по картам 🛒","Market by card 🛒"],it:[["Рынок стал как на маркетплейсах NFT: выбираешь карту — видишь все выставленные лоты с фонами, номерами и ценами","The market now works like NFT marketplaces: pick a card and see every listed lot with its background, number and price"],["Внутри карты: сортировка по цене и выгоде, фильтр по фону, поиск по номеру и мгновенная продажа твоей копии","Inside a card: sort by price and deal quality, filter by background, search by number and instant sell of your copy"],["Твои лоты теперь внизу страницы рынка","Your lots are now at the bottom of the market page"]]})}catch(e){}
 })();
 
 </script>
